@@ -1,8 +1,1 @@
-{
-	"version": 1,
-	"flags": {},
-	"numbers": {},
-	"gate": {},
-	"announcements": [],
-	"gifts": []
-}
+{"version": 1, "flags": {}, "numbers": {}, "gate": {}, "announcements": [{"id": "deneme-368", "title": {"tr": "Deneme duyurusu", "en": "Test announcement"}, "text": {"tr": "Bu bir deneme duyurusudur. Türkçe harfler: ç ğ ı İ ö ş ü. Birazdan kaldırılacak.", "en": "This is a test announcement. It will be removed shortly."}, "until": "2026-12-06", "min_version": "0.3.1", "url": "https://mmciplak.github.io/wolfborn-site/"}], "gifts": [{"id": "deneme368", "hash": "ad8ddc3bc91262ee9b6a0161e7554585d7d71432294b5a71903ab4178e3dd1ae", "elmas": 10, "until": "2026-12-06"}, {"id": "eski368", "hash": "9f471123065684f7643a79acb1380c622e886b99f7699f00ddba8765d5cb0f15", "elmas": 10, "until": "2026-12-01"}, {"id": "ozel368", "hash": "e97fc7800375b18e17cda5f62684a46c36567e4e9ae68206f11b5c2c00a40d9a", "elmas": 10, "until": "2026-12-06"}]}

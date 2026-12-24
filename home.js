@@ -79,12 +79,12 @@
 			const { ctx, canvas, s } = this;
 			const item = strip(id);
 			// Şerit inene dek kendi durağan zemini görünür; zemini başka bölgeninkiyse gök rengi.
+			const cut = item.ready ? item.el.naturalHeight : 0, tile = FRAME * s, drop = Math.max(0, cut - D.grounds[id] - rest) || 0, top = canvas.height - (cut - drop) * s;
 			if (item.ready || id !== this.el.dataset.scene) {
 				ctx.fillStyle = SKY[id];
-				ctx.fillRect(Math.round(shift), 0, canvas.width, canvas.height);
+				ctx.fillRect(Math.round(shift), 0, canvas.width, Math.max(0, top)); // yalnız resmin üstü: yarı saydam çizilen sahnede iki kat boya olmaz
 			}
 			if (!item.ready) return item.failed;
-			const cut = item.el.naturalHeight, tile = FRAME * s, drop = Math.max(0, cut - D.grounds[id] - rest) || 0, top = canvas.height - (cut - drop) * s;
 			const frame = paused ? 0 : Math.floor(t / 160) % 8;
 			const first = Math.round((canvas.width - tile) / 2 + shift);
 			ctx.save();
@@ -260,11 +260,12 @@
 	function march() {
 		fight.state = "march";
 		fight.since = fightClock;
+		fight.joined = "";
 		if (fight.boss === BOSSES.length - 1) {
 			fight.power *= 2;
 			say(fill(W.reborn, { n: fight.power }), 5);
 		} else if (fight.army < JOIN.length) {
-			const id = JOIN[fight.army++];
+			const id = fight.joined = JOIN[fight.army++];
 			figure(id);
 			say(fill(W.joined, { name: nameOf.get(id).name }), 4);
 		}
@@ -284,7 +285,7 @@
 				if (fight.state !== "fight") break;
 			}
 		} else if (fight.state === "fall" && fightClock - fight.since > 900) march();
-		else if (fight.state === "march" && fightClock - fight.since > (calm.matches ? 0 : 1700)) meet((fight.boss + 1) % BOSSES.length);
+		else if (fight.state === "march" && fightClock - fight.since > (calm.matches ? 950 : 1700)) meet((fight.boss + 1) % BOSSES.length);
 		if (noticeEnd && performance.now() > noticeEnd) { notice.textContent = notice.dataset.hint ? W.hint : ""; noticeEnd = 0; }
 	}
 	let before = performance.now(), hiddenAt = 0;
@@ -352,9 +353,16 @@
 		const go = fight.state === "march" && !calm.matches ? Math.min(1, passed / 1600) : 0;
 		const ease = go < 0.5 ? 2 * go * go : 1 - (-2 * go + 2) ** 2 / 2;
 		const shift = -Math.round(ease * canvas.width);
+		// Azaltılmış harekette sahne kaymaz: sıradaki bölge, boss ve katılan yoldaş yerinde belirir.
+		const melt = fight.state === "march" && calm.matches ? Math.min(1, passed / 900) : 0;
 		const scene = (id, x) => { if (!hero.region(id, x, t, 28)) hero.dirty = true; };
 		scene(boss.region, shift);
 		if (go > 0) scene(next.region, shift + canvas.width);
+		if (melt > 0) {
+			ctx.globalAlpha = melt;
+			scene(next.region, 0);
+			ctx.globalAlpha = 1;
+		}
 		const floor = Math.round(p.floor * dpr), k = p.k * dpr, idle = paused ? 0 : t;
 		// Boss: yenilince kararıp söner.
 		const foeX = p.foe * dpr + shift;
@@ -363,16 +371,17 @@
 		if (fight.state === "fight") sprite(ctx, boss.id, bossFrame, foeX + nudge, floor, s);
 		else if (fight.state === "fall") sprite(ctx, boss.id, bossFrame, foeX, floor, s, Math.max(0, 1 - Math.floor(passed / 150) / 6));
 		if (go > 0) sprite(ctx, next.id, bossFrame, p.foe * dpr + shift + canvas.width, floor, s);
+		if (melt > 0) sprite(ctx, next.id, bossFrame, foeX, floor, s, melt);
 		// Ordu: arkadakiler önce.
 		const army = JOIN.slice(0, fight.army).map((id, i) => ({ ...nameOf.get(id), i })).sort((a, b) => a.slot[1] - b.slot[1]);
 		const walk = go > 0 && go < 1 ? Math.abs(Math.sin(passed / 90)) * k * 2 : 0;
 		for (const c of army) {
 			const timer = fight.timers[c.i], since = timer ? fightClock - timer.at : 9999;
 			const frame = !paused && since < 640 ? 8 + Math.min(7, Math.floor(since / 80)) : Math.floor(idle / 200 + c.i * 1.7) % 8;
-			const enter = c.i === fight.army - 1 && fight.state === "march" && fight.army > START && !calm.matches ? (1 - Math.min(1, passed / 1400)) * -160 * k : 0;
+			const joins = fight.state === "march" && c.id === fight.joined, enter = joins && !calm.matches ? (1 - Math.min(1, passed / 1400)) * -160 * k : 0;
 			const x = Math.max(c.w * 0.42 * k + 4 * dpr, (p.alp + c.slot[0] * p.spread) * dpr) + enter; // dar ekranda sol kenardan taşmaz
 			const y = floor + c.slot[1] * (c.fly ? 0.86 : 0.62) * (p.k / 1.334) * dpr;
-			sprite(ctx, c.id, frame, x, y - (c.i % 2 ? walk : walk * 0.4), k);
+			sprite(ctx, c.id, frame, x, y - (c.i % 2 ? walk : walk * 0.4), k, joins && calm.matches ? melt : 1);
 		}
 		const swing = fightClock - fight.swing;
 		const alpFrame = swing < 350 ? 8 + Math.min(6, Math.floor(swing / 50)) : Math.floor(idle / 225) % 8;

@@ -10,7 +10,7 @@
 	const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 	const FRAME = 256;
 	const SKY = { otuken: "#deedf2", bozkir: "#d05536", altay: "#a6c8dc", yeralti: "#100717", col: "#f3e0c1", lale_cayiri: "#97cfee", sazli_gol: "#f1c0c4", guz_korulugu: "#cad6d7", yikik_kale: "#6b658c" };
-	let paused = false, scenes = [], raf = 0, last = 0, clock = 0, tick = 0, lag = 16, pace = 12;
+	let paused = false, scenes = [], raf = 0, last = 0, clock = 0, tick = 0, lag = 16, pace = 12, falls = 0, retry = 0;
 	// Sistemde "animasyonları azalt" açıksa büyük hareket (sahnenin kayması, süzülenler, sarsıntı, sıçrayan altın) olmaz;
 	// figürler ve sahneler yerlerinde canlı kalır (Windows'ta bu ayar sık kapatılır: donuk sayfa bozuk görünüyordu). Hepsini üst çubuktaki düğme durdurur.
 	const still = () => paused || calm.matches;
@@ -161,9 +161,11 @@
 	function loop(now) {
 		raf = 0;
 		// Çizim ekranın kendi hızına uyar: sahne kayarken her karede, başka zaman saniyede 50–80 kez; yetişemeyen bilgisayarda 30'a iner.
+		// Sayfa yüklenirken takılan güçlü bilgisayar 30'da kalmasın diye akıcılık dönünce yeniden dener (her düşüşte iki kat bekleyerek).
 		if (now - tick < 200) lag += (now - tick - lag) * 0.04;
 		tick = now;
-		if (lag > 24) pace = 30;
+		if (pace < 30 && lag > 24) { pace = 30; retry = now + 2000 * 2 ** falls++; }
+		else if (pace === 30 && lag < 22 && now > retry) pace = 12;
 		if (now - last >= (pace < 30 && hero.seen && fight.state !== "fight" ? 0 : pace)) {
 			const dt = Math.min(100, now - last);
 			last = now;

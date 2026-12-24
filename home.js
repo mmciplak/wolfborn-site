@@ -411,11 +411,23 @@
 	});
 
 	// ---- Oyundan ekranlar ----------------------------------------------------------------------------------------
-	const row = document.querySelector(".screens");
-	document.querySelector(".arrows").hidden = false;
-	document.querySelectorAll("[data-move]").forEach((key) => key.addEventListener("click", () => {
-		row.scrollBy({ left: Number(key.dataset.move) * (row.firstElementChild.offsetWidth + 28) * 2, behavior: still() ? "auto" : "smooth" });
-	}));
+	const row = document.querySelector(".screens"), arrows = document.querySelector(".arrows");
+	const [back, forward] = arrows.children;
+	// Sıranın ucundaki ok sönüktür; bütün ekranlar sığıyorsa oklar görünmez.
+	function reach() {
+		const room = row.scrollWidth - row.clientWidth;
+		arrows.hidden = room < 2;
+		row.tabIndex = room < 2 ? -1 : 0;
+		back.setAttribute("aria-disabled", String(row.scrollLeft < 2));
+		forward.setAttribute("aria-disabled", String(row.scrollLeft > room - 2));
+	}
+	arrows.addEventListener("click", (e) => {
+		const key = e.target.closest("[data-move]");
+		if (key) row.scrollBy({ left: Number(key.dataset.move) * (row.children[1].offsetLeft - row.children[0].offsetLeft) * 2, behavior: still() ? "auto" : "smooth" });
+	});
+	row.addEventListener("scroll", reach, { passive: true });
+	new ResizeObserver(reach).observe(row);
+	reach();
 
 	// ---- Ordu ----------------------------------------------------------------------------------------------------
 	const march1 = document.querySelector(".march");

@@ -112,17 +112,29 @@ html:not(.js) .lang { margin-left: auto; }
 .notice:empty { display: none; }
 @media (min-width: 900px) and (min-height: 700px) { .notice { bottom: 18px; padding: 8px 16px; } }
 
-/* Oyundan ekranlar: oyunun mantıksal boyu 360 × 640. */
-#game { padding: 72px 0 80px; }
+/* Oyundan ekranlar: oyunun mantıksal boyu 360 × 640. Telefonda sıra ekrandan taşar ve kayar; geniş pencerede ortadadır ve
+   hep tam sayıda ekran gösterir (--n), pencere yetince yedisi birden görünür. */
+#game { padding: 72px 0 80px; --gap: 28px; }
 .row-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
 .arrows { display: none; gap: 8px; }
 .arrows .key { font-size: 38px; padding: 0 12px 6px; }
-@media (min-width: 900px) { .arrows { display: flex; } }
-.screens { display: flex; gap: 28px; overflow-x: auto; padding: 6px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 20px; scroll-snap-type: x proximity; scroll-padding-inline: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter)));
-	scrollbar-color: var(--wood) var(--bar); }
+.arrows .key[aria-disabled="true"] { background: #302a25; color: #7d7269; box-shadow: none; cursor: default; }
+.screens { display: flex; gap: var(--gap); overflow-x: auto; padding: 6px var(--gutter) 20px; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-color: var(--wood) var(--bar); }
 .screens li { flex: none; width: min(378px, 74vw); scroll-snap-align: start; }
-.screens img { width: 100%; height: auto; image-rendering: auto; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--gold-low), 0 0 0 6px var(--ink); margin: 6px 6px 26px; width: calc(100% - 12px); }
+.screens img { height: auto; image-rendering: auto; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--gold-low), 0 0 0 6px var(--ink); margin: 6px 6px 26px; width: calc(100% - 12px); }
 .screens p { color: var(--soft); margin-top: 8px; padding-right: 12px; }
+@media (min-width: 900px) {
+	#game { --n: 2; padding-inline: var(--gutter); }
+	#game .wrap, .screens { max-width: calc(var(--n) * 378px + (var(--n) - 1) * var(--gap)); margin-inline: auto; padding-inline: 0; }
+	.row-head { position: relative; justify-content: center; }
+	.arrows { display: flex; position: absolute; right: 0; bottom: 4px; }
+	.screens { scroll-snap-type: x mandatory; scroll-padding-inline: 0; }
+	.screens li { width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); }
+}
+@media (min-width: 1200px) { #game { --n: 3; } }
+@media (min-width: 1640px) { #game { --n: 4; } }
+@media (min-width: 2000px) { #game { --n: 5; } }
+@media (min-width: 2400px) { #game { --n: 7; --gap: 20px; } }
 
 /* Sahne üstünde bilgi levhası: telefonda sahnenin altında, geniş ekranda sahnenin içinde. */
 .stage { position: relative; background: var(--ink); }

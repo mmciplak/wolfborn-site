@@ -10,7 +10,9 @@
 	const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
 	const FRAME = 256;
 	const SKY = { otuken: "#deedf2", bozkir: "#d05536", altay: "#a6c8dc", yeralti: "#100717", col: "#f3e0c1", lale_cayiri: "#97cfee", sazli_gol: "#f1c0c4", guz_korulugu: "#cad6d7", yikik_kale: "#6b658c" };
-	let paused = false, scenes = [], raf = 0, last = 0, clock = 0;
+	let paused = false, scenes = [], raf = 0, last = 0, clock = 0, tick = 0, lag = 16, pace = 12;
+	// Sistemde "animasyonları azalt" açıksa büyük hareket (sahnenin kayması, süzülenler, sarsıntı, sıçrayan altın) olmaz;
+	// figürler ve sahneler yerlerinde canlı kalır (Windows'ta bu ayar sık kapatılır: donuk sayfa bozuk görünüyordu). Hepsini üst çubuktaki düğme durdurur.
 	const still = () => paused || calm.matches;
 
 	// Resimler istendikçe iner ve bir kez açılır.
@@ -83,7 +85,7 @@
 			}
 			if (!item.ready) return item.failed;
 			const cut = item.el.naturalHeight, tile = FRAME * s, drop = Math.max(0, cut - D.grounds[id] - rest) || 0, top = canvas.height - (cut - drop) * s;
-			const frame = still() ? 0 : Math.floor(t / 160) % 8;
+			const frame = paused ? 0 : Math.floor(t / 160) % 8;
 			const first = Math.round((canvas.width - tile) / 2 + shift);
 			ctx.save();
 			ctx.beginPath();
@@ -158,13 +160,18 @@
 	function wake() { if (!raf) raf = requestAnimationFrame(loop); }
 	function loop(now) {
 		raf = 0;
-		if (now - last >= 30) {
+		// Çizim ekranın kendi hızına uyar: sahne kayarken her karede, başka zaman saniyede 50–80 kez; yetişemeyen bilgisayarda 30'a iner.
+		if (now - tick < 200) lag += (now - tick - lag) * 0.04;
+		tick = now;
+		if (lag > 24) pace = 30;
+		if (now - last >= (pace < 30 && hero.seen && fight.state !== "fight" ? 0 : pace)) {
 			const dt = Math.min(100, now - last);
 			last = now;
-			if (!still()) clock += dt;
-			for (const scene of scenes) if (scene.seen && (scene.dirty || !still())) scene.draw(clock);
+			if (!paused) clock += dt;
+			if (hero.seen) advance();
+			for (const scene of scenes) if (scene.seen && (scene.dirty || !paused)) scene.draw(clock);
 		}
-		if (scenes.some((x) => x.seen && (x.dirty || !still()))) wake();
+		if (scenes.some((x) => x.seen && (x.dirty || !paused))) wake();
 	}
 	const near = new IntersectionObserver((entries) => {
 		for (const e of entries) if (e.isIntersecting) { e.target.classList.add("near"); near.unobserve(e.target); }
@@ -222,7 +229,7 @@
 		if (fight.state !== "fight") return;
 		fight.hp -= value;
 		fight.gold += value * 0.6;
-		if (hero.seen && !calm.matches) fight.hits.push({ text: amount(value) + (big ? "!" : ""), big, at: fightClock, dx: (noise(fightClock + value) - 0.5) * 60 });
+		if (hero.seen) fight.hits.push({ text: amount(value) + (big ? "!" : ""), big, at: fightClock, dx: (noise(fightClock + value) - 0.5) * 60 });
 		if (fight.hits.length > 14) fight.hits.shift();
 		bar();
 		hud();
@@ -274,16 +281,18 @@
 				if (!timer.landed && fightClock - timer.at > 340) { timer.landed = true; damage((RATE * fight.power / START) * (every / 1000), false); }
 				if (fight.state !== "fight") break;
 			}
-		} else if (fight.state === "fall" && fightClock - fight.since > (calm.matches ? 1500 : 900)) march();
+		} else if (fight.state === "fall" && fightClock - fight.since > 900) march();
 		else if (fight.state === "march" && fightClock - fight.since > (calm.matches ? 0 : 1700)) meet((fight.boss + 1) % BOSSES.length);
 		if (noticeEnd && performance.now() > noticeEnd) { notice.textContent = notice.dataset.hint ? W.hint : ""; noticeEnd = 0; }
 	}
 	let before = performance.now(), hiddenAt = 0;
-	setInterval(() => {
+	// Savaşın saati görünürken çizimle birlikte ilerler (zamanlayıcı Windows'ta 47–62 ms'de bir koşar: hareket takılıyordu), görünmezken zamanlayıcıyla.
+	function advance() {
 		const now = performance.now(), dt = Math.min(250, now - before);
 		before = now;
-		if (!paused && !document.hidden) { step(dt); if (hero.seen && !calm.matches) wake(); }
-	}, 50);
+		if (!paused && !document.hidden) step(dt);
+	}
+	setInterval(() => { advance(); if (hero.seen && !paused) wake(); }, 50);
 	document.addEventListener("visibilitychange", () => {
 		if (document.hidden) { hiddenAt = Date.now(); return; }
 		const seconds = Math.min(8 * 3600, (Date.now() - hiddenAt) / 1000);
@@ -344,27 +353,27 @@
 		const scene = (id, x) => { if (!hero.region(id, x, t, 28)) hero.dirty = true; };
 		scene(boss.region, shift);
 		if (go > 0) scene(next.region, shift + canvas.width);
-		const floor = Math.round(p.floor * dpr), k = p.k * dpr, idle = still() ? 0 : t;
+		const floor = Math.round(p.floor * dpr), k = p.k * dpr, idle = paused ? 0 : t;
 		// Boss: yenilince kararıp söner.
 		const foeX = p.foe * dpr + shift;
-		const bossFrame = still() ? 0 : Math.floor(t / 190) % 8;
+		const bossFrame = paused ? 0 : Math.floor(t / 190) % 8;
 		const nudge = !calm.matches && fightClock - fight.shake < 90 ? s * 2 : 0;
 		if (fight.state === "fight") sprite(ctx, boss.id, bossFrame, foeX + nudge, floor, s);
-		else if (fight.state === "fall") sprite(ctx, boss.id, bossFrame, foeX, floor, s, calm.matches ? 0.25 : Math.max(0, 1 - Math.floor(passed / 150) / 6));
+		else if (fight.state === "fall") sprite(ctx, boss.id, bossFrame, foeX, floor, s, Math.max(0, 1 - Math.floor(passed / 150) / 6));
 		if (go > 0) sprite(ctx, next.id, bossFrame, p.foe * dpr + shift + canvas.width, floor, s);
 		// Ordu: arkadakiler önce.
 		const army = JOIN.slice(0, fight.army).map((id, i) => ({ ...nameOf.get(id), i })).sort((a, b) => a.slot[1] - b.slot[1]);
 		const walk = go > 0 && go < 1 ? Math.abs(Math.sin(passed / 90)) * k * 2 : 0;
 		for (const c of army) {
 			const timer = fight.timers[c.i], since = timer ? fightClock - timer.at : 9999;
-			const frame = !still() && since < 640 ? 8 + Math.min(7, Math.floor(since / 80)) : Math.floor(idle / 200 + c.i * 1.7) % 8;
+			const frame = !paused && since < 640 ? 8 + Math.min(7, Math.floor(since / 80)) : Math.floor(idle / 200 + c.i * 1.7) % 8;
 			const enter = c.i === fight.army - 1 && fight.state === "march" && fight.army > START && !calm.matches ? (1 - Math.min(1, passed / 1400)) * -160 * k : 0;
 			const x = Math.max(c.w * 0.42 * k + 4 * dpr, (p.alp + c.slot[0] * p.spread) * dpr) + enter; // dar ekranda sol kenardan taşmaz
 			const y = floor + c.slot[1] * (c.fly ? 0.86 : 0.62) * (p.k / 1.334) * dpr;
 			sprite(ctx, c.id, frame, x, y - (c.i % 2 ? walk : walk * 0.4), k);
 		}
 		const swing = fightClock - fight.swing;
-		const alpFrame = !calm.matches && swing < 350 ? 8 + Math.min(6, Math.floor(swing / 50)) : Math.floor(idle / 225) % 8;
+		const alpFrame = swing < 350 ? 8 + Math.min(6, Math.floor(swing / 50)) : Math.floor(idle / 225) % 8;
 		sprite(ctx, "alp", alpFrame, p.alp * dpr + (swing < 200 && !calm.matches ? 6 * k : 0), floor - walk * 0.7, k);
 		// Altınlar ve hasar yazıları.
 		const coin = image("gold.webp"), side = 24 * Math.max(1, Math.round(dpr));
@@ -377,7 +386,7 @@
 		for (const h of fight.hits) {
 			const a = (fightClock - h.at) / 800;
 			ctx.globalAlpha = a > 0.7 ? 0.5 : 1;
-			outlined(ctx, h.text, foeX + h.dx * dpr, floor - (46 + a * 34) * s, (h.big ? 38 : 28.5) * dpr, h.big ? "#e8c376" : "#f2ece3");
+			outlined(ctx, h.text, foeX + h.dx * dpr, floor - (46 + (calm.matches ? 17 : a * 34)) * s, (h.big ? 38 : 28.5) * dpr, h.big ? "#e8c376" : "#f2ece3");
 			ctx.globalAlpha = 1;
 		}
 		if (!calm.matches && go === 0) hero.drift(boss.region, paused ? 4000 : t);

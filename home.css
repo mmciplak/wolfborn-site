@@ -227,7 +227,6 @@ html:not(.js) .lang { margin-left: auto; }
 
 html:not(.js) .tabs, html:not(.js) .faces { display: none; }
 html.still .sprite, html.js .scene:not(.seen) .sprite { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .sprite, .hit .sprite { animation: none; } }
 
 /* Yatay telefon ve çok alçak pencere: ordu, boss ve ipucu ilk ekrana sığar. */
 @media (max-height: 480px) {

@@ -4,5 +4,126 @@
 	"numbers": {},
 	"gate": {},
 	"announcements": [],
-	"gifts": []
+	"gifts": [
+		{
+			"id": "android-10bin-1",
+			"hash": "9f5ced392b16f30b958e347cac4b11a4ce4250763b825c08ad2d5efdde956e17",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-2",
+			"hash": "4d97d6728e818b29c6f0421ad593a527ddccd291e1770f2d68795bf318a0e0f5",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-3",
+			"hash": "cd9e6cbb41528d44a0d22ca647da96b3f1215e05b7be1f39403dfdbc8b456006",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-4",
+			"hash": "1e1745d341f0cf61b1c9b441b885f5c4458e1e5481ed4f8f42be9bcc59f059b0",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-5",
+			"hash": "407e0360400ba58c5f2326594aaf1bafdf5398e168a221e8c7e4ef2c5607384e",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-6",
+			"hash": "c2103f5e22aeffa444330082eee23488c94b00d01c3180df4ce35c9952989ebd",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-7",
+			"hash": "b519775046e8818d597297192657eb47606e99357d4f6f24b7f06009e8f73a70",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-8",
+			"hash": "284be61f39ea6de2cea84c14a2d7f2ff7e8576aa7bbf4bdedb2d3ff42acc80ba",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-9",
+			"hash": "25641184f59105db8adc82235e2795ed59fe1da7f9723829e6f8b2572da3adf9",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "android-10bin-10",
+			"hash": "72d16f66429ef638cc6f3504066692ab3c6f8b3b64f093b2a0f10852b9015b9c",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-1",
+			"hash": "eb59a711fb8d2fd26cf85588a68d03ca34925666c99d2081aee64c45716e0b62",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-2",
+			"hash": "6d5852b0c7994f550f9217c1e33335539903a746cddf844d33d2e64ce15537a5",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-3",
+			"hash": "f8870c6c4ba7d4cf3262246479056d90618e05701d5cf8932501880644346570",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-4",
+			"hash": "e497cef40b4f49438ca3baef3b76091955197e29a80bcf4a7774e0b8d4d4042e",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-5",
+			"hash": "768939d4e577268ce3cfe5eefaa3bb53e9ce56a48f7721f946183cd0291f8669",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-6",
+			"hash": "b9a802073519e80d92a72107044fca1098085aa7759f3f0ddcc6c62f5052c82b",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-7",
+			"hash": "cd30153eac784708eedb3e67647bbc95bb5779629a3258ed2d9ec4028c7fd904",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-8",
+			"hash": "ebc989807cdf63789dee569c8ce87d5eaf0738ac5723aee6ea8832a88b1356da",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-9",
+			"hash": "eb7497e7fd729aaadcfcda7e17d7a6d99978c455dbcf3abb525b10566bf206e3",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		},
+		{
+			"id": "arkadas-10bin-10",
+			"hash": "999100ad42007efa6646c9c0860a911dc5623627dc98a6c9d305edf194b67e3b",
+			"elmas": 1000,
+			"until": "2027-01-31"
+		}
+	]
 }

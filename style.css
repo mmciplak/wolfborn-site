@@ -15,7 +15,19 @@ h3 { font-size: 22px; margin: 24px 0 4px; }
 p, li { margin: 0 0 12px; }
 strong { font-weight: 400; color: var(--link); }
 .meta { color: var(--muted); margin-bottom: 24px; }
-.lang { float: right; font: 22px/1 "Jersey 10", "Trebuchet MS", sans-serif; padding: 10px 0; }
+/* Dil menüsü: düğme açık olan dili yazar (ana sayfadakiyle aynı görünüş, betiksiz). */
+.lang { float: right; position: relative; font: 22px/1 "Jersey 10", "Trebuchet MS", sans-serif; }
+.lang summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary::after { content: ""; border: solid transparent; border-width: 6px 5px 0; border-top-color: var(--muted); }
+.lang[open] summary::after { border-width: 0 5px 6px; border-bottom-color: var(--link); }
+.lang summary:hover, .lang[open] summary { color: var(--link); }
+.lang div { position: absolute; z-index: 1; top: 100%; right: 0; min-width: 100%; background: #251f1a; border: 2px solid #120d09; box-shadow: inset 0 0 0 2px #7a6248; padding: 4px; }
+.lang a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; color: var(--fg); text-decoration: none; }
+.lang a::before { content: ""; width: 8px; height: 8px; }
+.lang a[aria-current] { color: var(--link); }
+.lang a[aria-current]::before { background: var(--link); }
+.lang a:hover { background: #413a34; }
 a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 footer { border-top: 2px solid var(--line); margin-top: 48px; padding-top: 16px; color: var(--muted); }

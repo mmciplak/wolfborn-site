@@ -430,6 +430,11 @@
 		wake();
 	});
 
+	// Dil menüsü dışarı dokununca ve Esc ile kapanır.
+	const lang = document.querySelector(".lang");
+	document.addEventListener("click", (e) => { if (!lang.contains(e.target)) lang.open = false; });
+	document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lang.open) { lang.open = false; lang.firstElementChild.focus(); } });
+
 	// ---- Oyundan ekranlar ----------------------------------------------------------------------------------------
 	const row = document.querySelector(".screens"), arrows = document.querySelector(".arrows");
 	const [back, forward] = arrows.children;

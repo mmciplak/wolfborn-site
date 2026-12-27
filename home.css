@@ -55,9 +55,21 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .purse #rate { color: #8fce7e; }
 .hud nav { margin-left: auto; display: none; gap: 24px; }
 .hud a { color: var(--text); text-decoration: none; }
-.hud nav a, .lang { padding: 12px 2px; }
+.hud nav a { padding: 12px 2px; }
 .hud a:hover { color: var(--gold); }
-.lang { margin-left: 0; }
+/* Dil menüsü: düğme açık olan dili yazar; betiksiz de açılır. */
+.lang { position: relative; }
+.lang summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; cursor: pointer; list-style: none; white-space: nowrap; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary::after { content: ""; border: solid transparent; border-width: 6px 5px 0; border-top-color: var(--soft); }
+.lang[open] summary::after { border-width: 0 5px 6px; border-bottom-color: var(--gold); }
+.lang summary:hover, .lang[open] summary { color: var(--gold); }
+.lang div { position: absolute; top: 100%; right: 0; min-width: 100%; background: var(--plate); border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px var(--wood); padding: 4px; }
+.lang a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 12px; white-space: nowrap; }
+.lang a::before { content: ""; width: 8px; height: 8px; }
+.lang a[aria-current] { color: var(--gold); }
+.lang a[aria-current]::before { background: var(--gold); }
+.lang a:hover { background: var(--key); }
 .still-key { width: 44px; height: 44px; margin-left: auto; padding: 0; background: none; border: 0; display: grid; place-items: center; }
 .still-key i { width: 14px; height: 16px; border: solid var(--soft); border-width: 0 5px; }
 html.still .still-key i { width: 0; border-width: 8px 0 8px 14px; border-color: transparent transparent transparent var(--gold); }
